@@ -321,9 +321,73 @@ details[open] summary::after {content:"−"}
   .language {gap:6px}
   .language button {padding:0 9px}
 }
+/* Fit the case to the phone, keeping controls inside the safe area. */
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:550px) and (pointer:coarse) {
+  body {padding:0;min-height:0;background:#d6d4cd}
+  main {width:100%;height:100vh;height:100dvh;margin:0;overflow:hidden}
+  .device {
+    --t:env(safe-area-inset-top,0px);
+    --b:env(safe-area-inset-bottom,0px);
+    --room:calc(100% - var(--t) - var(--b));
+    height:100%;border-radius:0;box-shadow:none;
+  }
+  .metal {border-radius:0}
+  .lcd {position:relative}
+  .lcd canvas {position:absolute;inset:0;margin:auto;object-fit:contain}
+  dialog {max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse) {
+  .device {
+    --lid:calc(var(--t) + min(26% , 46cqw, var(--room) * .27));
+    --joint:min(11.5cqw, calc(var(--room) * .071));
+  }
+  .head {height:var(--lid)}
+  .head::after {top:calc(var(--t) + 1.6cqw);bottom:1.6cqw}
+  .bezel {inset:calc(var(--t) + 4cqw) 5.6cqw 4cqw;padding:min(2.9cqw,2dvh) 2.8cqw}
+  .hinge {top:calc(var(--lid) - 1px);height:calc(var(--joint) + 2px)}
+  .face {top:calc(var(--lid) + var(--joint));height:auto}
+  .keys {inset:min(20cqw,12dvh) 4.8cqw calc(var(--b) + 4.4cqw);row-gap:min(3.4cqw,1.65dvh)}
+  .brand {left:7cqw;top:min(21cqw,12dvh)}
+  .solar,.power {top:min(5cqw,2.2dvh)}
+  .solar {left:7cqw}
+  .power {right:7cqw}
+  .clear .cap::after {max-height:12cqw}
+}
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse) and (min-aspect-ratio:2/3) {
+  .solar,.power {top:1.7cqw}
+  .keys {top:13.6cqw;bottom:calc(var(--b) + 3cqw);row-gap:1.9cqw}
+  .brand {top:13.6cqw}
+  .clear::after {bottom:calc(100% + .7cqw)}
+  .clear .cap {font-size:3.1cqw}
+}
+/* In landscape the display sits beside the keypad. */
+@media (orientation:landscape) and (max-height:550px) and (pointer:coarse) {
+  .device {
+    --right:env(safe-area-inset-right,0px);
+    --left:env(safe-area-inset-left,0px);
+    --pad:min(56vw,124dvh);
+    --split:calc(100vw - var(--right) - var(--pad));
+  }
+  .head {width:var(--split);height:100%}
+  .head::after {inset:calc(var(--t) + 2dvh) 1vw calc(var(--b) + 2dvh) calc(var(--left) + 1vw)}
+  .bezel {inset:calc(var(--t) + 7dvh) 2.5vw auto calc(var(--left) + 2.5vw);height:36%;padding:2dvh}
+  .hinge {display:none}
+  .face {right:0;width:calc(var(--pad) + var(--right));height:100%;container-type:inline-size}
+  .keys {inset:calc(var(--t) + 3dvh) calc(var(--right) + 2vw) calc(var(--b) + 3dvh) 2vw;gap:2dvh 1.3vw}
+  .brand,.solar,.power {left:calc(var(--left) - var(--split) + 3vw);right:auto}
+  .brand {top:48%;font-size:min(3vw,6dvh)}
+  .solar {top:59%;width:16vw;height:8dvh}
+  .power {top:71%;font-size:min(2vw,3.4dvh);padding:.5dvh 1vw}
+  .power span {font-size:inherit}
+  .clear::after {bottom:calc(100% + 1dvh)}
+  .clear .cap {font-size:3.6dvh}
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Pocket Calculator">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" sizes="32x32" type="image/png" href="./favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="./apple-touch-icon.png">
 <link rel="icon" sizes="192x192" type="image/png" href="./icon-192.png">
