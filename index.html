@@ -6,6 +6,31 @@
 <meta name="theme-color" content="#dfdcd4">
 <meta name="description" content="A free, retro eight-digit pocket calculator by CKMyApps.">
 <title>Pocket Calculator</title>
+<script>
+/* Layout is a device/viewport decision, not a decision about the last input used. */
+(() => {
+  const anyCoarse = matchMedia('(any-pointer: coarse)');
+  const primaryCoarse = matchMedia('(pointer: coarse)');
+  const shortLandscape = matchMedia('(orientation: landscape) and (max-height: 580px)');
+  let touchCapable = false;
+  function updateLayout() {
+    touchCapable ||= navigator.maxTouchPoints > 0 || anyCoarse.matches || primaryCoarse.matches;
+    document.documentElement.classList.toggle('viewport-layout', touchCapable || shortLandscape.matches);
+  }
+  updateLayout();
+  for (const query of [anyCoarse, primaryCoarse, shortLandscape]) {
+    if (query.addEventListener) query.addEventListener('change', updateLayout);
+    else if (query.addListener) query.addListener(updateLayout);
+  }
+  window.addEventListener('resize', updateLayout, {passive:true});
+  window.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' && !touchCapable) {
+      touchCapable = true;
+      updateLayout();
+    }
+  }, {passive:true});
+})();
+</script>
 <style>
 * { box-sizing: border-box }
 body {
@@ -321,93 +346,94 @@ details[open] summary::after {content:"−"}
   .language {gap:6px}
   .language button {padding:0 9px}
 }
-/* Phones and tablets fill the current viewport, including after Safari resizes. */
-@media (pointer:coarse) {
-  body {padding:0;min-height:0;background:#d6d4cd}
-  main {width:100%;height:100vh;height:100dvh;margin:0;overflow:hidden}
-  .device {
+/* Fill the current viewport on touch-capable devices (even with a mouse or
+   trackpad) and in short landscape windows, including after Safari resizes. */
+@media all {
+  html.viewport-layout body {padding:0;min-height:0;background:#d6d4cd}
+  html.viewport-layout main {width:100%;height:100vh;height:100dvh;margin:0;overflow:hidden}
+  html.viewport-layout .device {
     --t:env(safe-area-inset-top,0px);
     --b:env(safe-area-inset-bottom,0px);
     --room:calc(100% - var(--t) - var(--b));
     height:100%;border-radius:0;box-shadow:none;
   }
-  .metal {border-radius:0}
-  .lcd {position:relative}
-  .lcd canvas {position:absolute;inset:0;margin:auto;object-fit:contain}
-  dialog {max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  html.viewport-layout .metal {border-radius:0}
+  html.viewport-layout .lcd {position:relative}
+  html.viewport-layout .lcd canvas {position:absolute;inset:0;margin:auto;object-fit:contain}
+  html.viewport-layout dialog {max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 }
-@media (orientation:portrait) and (pointer:coarse) {
-  .device {
+@media (orientation:portrait) {
+  html.viewport-layout .device {
     --lid:calc(var(--t) + min(26% , 46cqw, var(--room) * .27));
     --joint:min(11.5cqw, calc(var(--room) * .071));
   }
-  .head {height:var(--lid)}
-  .head::after {top:calc(var(--t) + 1.6cqw);bottom:1.6cqw}
-  .bezel {inset:calc(var(--t) + 4cqw) 5.6cqw 4cqw;padding:min(2.9cqw,2dvh) 2.8cqw}
-  .hinge {top:calc(var(--lid) - 1px);height:calc(var(--joint) + 2px)}
-  .face {top:calc(var(--lid) + var(--joint));height:auto}
-  .keys {inset:min(20cqw,12dvh) 4.8cqw calc(var(--b) + 4.4cqw);row-gap:min(3.4cqw,1.65dvh)}
-  .brand {left:7cqw;top:min(21cqw,12dvh)}
-  .solar,.power {top:min(5cqw,2.2dvh)}
-  .solar {left:7cqw}
-  .power {right:7cqw}
-  .clear .cap::after {max-height:12cqw}
+  html.viewport-layout .head {height:var(--lid)}
+  html.viewport-layout .head::after {top:calc(var(--t) + 1.6cqw);bottom:1.6cqw}
+  html.viewport-layout .bezel {inset:calc(var(--t) + 4cqw) 5.6cqw 4cqw;padding:min(2.9cqw,2dvh) 2.8cqw}
+  html.viewport-layout .hinge {top:calc(var(--lid) - 1px);height:calc(var(--joint) + 2px)}
+  html.viewport-layout .face {top:calc(var(--lid) + var(--joint));height:auto}
+  html.viewport-layout .keys {inset:min(20cqw,12dvh) 4.8cqw calc(var(--b) + 4.4cqw);row-gap:min(3.4cqw,1.65dvh)}
+  html.viewport-layout .brand {left:7cqw;top:min(21cqw,12dvh)}
+  html.viewport-layout .solar, html.viewport-layout .power {top:min(5cqw,2.2dvh)}
+  html.viewport-layout .solar {left:7cqw}
+  html.viewport-layout .power {right:7cqw}
+  html.viewport-layout .clear .cap::after {max-height:12cqw}
 }
-@media (orientation:portrait) and (pointer:coarse) and (min-aspect-ratio:2/3) {
-  .solar,.power {top:1.7cqw}
-  .keys {top:13.6cqw;bottom:calc(var(--b) + 3cqw);row-gap:1.9cqw}
-  .brand {top:13.6cqw}
-  .clear::after {bottom:calc(100% + .7cqw)}
-  .clear .cap {font-size:3.1cqw}
+@media (orientation:portrait) and (min-aspect-ratio:2/3) {
+  html.viewport-layout .solar, html.viewport-layout .power {top:1.7cqw}
+  html.viewport-layout .keys {top:13.6cqw;bottom:calc(var(--b) + 3cqw);row-gap:1.9cqw}
+  html.viewport-layout .brand {top:13.6cqw}
+  html.viewport-layout .clear::after {bottom:calc(100% + .7cqw)}
+  html.viewport-layout .clear .cap {font-size:3.1cqw}
 }
 /* Give the LCD and short key rows room on a wider portrait tablet. */
-@media (orientation:portrait) and (pointer:coarse) and (min-width:601px) and (min-aspect-ratio:2/3) {
-  .device {
+@media (orientation:portrait) and (min-width:601px) and (min-aspect-ratio:2/3) {
+  html.viewport-layout .device {
     --lid:calc(var(--t) + var(--room) * .28);
     --joint:calc(var(--room) * .058);
   }
-  .head::after {inset:calc(var(--t) + 1.1cqw) 1.6cqw 1.1cqw}
-  .bezel {inset:calc(var(--t) + 2.7cqw) 5.6cqw 2.7cqw;padding:1.85cqw 2.8cqw}
-  .keys {inset:14cqw 4.8cqw calc(var(--b) + 2.7cqw);gap:1.45dvh 2.2cqw}
-  .brand {top:14cqw;font-size:min(4.9cqw,3.65dvh)}
-  .clear::after {font-size:1.95dvh;bottom:calc(100% + 1.22dvh)}
-  .clear .cap {font-size:2.48dvh}
-  .keys button {font-size:min(5cqw,3.8dvh)}
-  .keys .number {font-size:min(6cqw,4.7dvh)}
-  .keys .math {font-size:min(6.6cqw,5dvh)}
-  .keys .small {font-size:min(4.6cqw,3.4dvh)}
-  .gear {height:3.9dvh;width:3.9dvh}
+  html.viewport-layout .head::after {inset:calc(var(--t) + 1.1cqw) 1.6cqw 1.1cqw}
+  html.viewport-layout .bezel {inset:calc(var(--t) + 2.7cqw) 5.6cqw 2.7cqw;padding:1.85cqw 2.8cqw}
+  html.viewport-layout .keys {inset:14cqw 4.8cqw calc(var(--b) + 2.7cqw);gap:1.45dvh 2.2cqw}
+  html.viewport-layout .brand {top:14cqw;font-size:min(4.9cqw,3.65dvh)}
+  html.viewport-layout .clear::after {font-size:1.95dvh;bottom:calc(100% + 1.22dvh)}
+  html.viewport-layout .clear .cap {font-size:2.48dvh}
+  html.viewport-layout .keys button {font-size:min(5cqw,3.8dvh)}
+  html.viewport-layout .keys .number {font-size:min(6cqw,4.7dvh)}
+  html.viewport-layout .keys .math {font-size:min(6.6cqw,5dvh)}
+  html.viewport-layout .keys .small {font-size:min(4.6cqw,3.4dvh)}
+  html.viewport-layout .gear {height:3.9dvh;width:3.9dvh}
 }
 /* In landscape the display sits beside the keypad. */
-@media (orientation:landscape) and (pointer:coarse) {
-  .device {
+@media (orientation:landscape) {
+  html.viewport-layout .device {
     --right:env(safe-area-inset-right,0px);
     --left:env(safe-area-inset-left,0px);
     --pad:min(56vw,124dvh);
     --split:calc(100vw - var(--right) - var(--pad));
   }
-  .head {width:var(--split);height:100%}
-  .head::after {inset:calc(var(--t) + 2dvh) 1vw calc(var(--b) + 2dvh) calc(var(--left) + 1vw)}
-  .bezel {inset:calc(var(--t) + 7dvh) 2.5vw auto calc(var(--left) + 2.5vw);height:36%;padding:2dvh}
-  .hinge {display:none}
-  .face {right:0;width:calc(var(--pad) + var(--right));height:100%;container-type:inline-size}
-  .keys {inset:calc(var(--t) + 3dvh) calc(var(--right) + 2vw) calc(var(--b) + 3dvh) 2vw;gap:2dvh 1.3vw}
-  .brand,.solar,.power {left:calc(var(--left) - var(--split) + 3vw);right:auto}
-  .brand {top:48%;font-size:min(3vw,6dvh)}
-  .solar {top:59%;width:16vw;height:8dvh}
-  .power {top:71%;font-size:min(2vw,3.4dvh);padding:.5dvh 1vw}
-  .power span {font-size:inherit}
-  .clear::after {bottom:calc(100% + 1dvh)}
-  .clear .cap {font-size:3.6dvh}
+  html.viewport-layout .head {width:var(--split);height:100%}
+  html.viewport-layout .head::after {inset:calc(var(--t) + 2dvh) 1vw calc(var(--b) + 2dvh) calc(var(--left) + 1vw)}
+  html.viewport-layout .bezel {inset:calc(var(--t) + 7dvh) 2.5vw auto calc(var(--left) + 2.5vw);height:36%;padding:2dvh}
+  html.viewport-layout .hinge {display:none}
+  html.viewport-layout .face {right:0;width:calc(var(--pad) + var(--right));height:100%;container-type:inline-size}
+  html.viewport-layout .keys {inset:calc(var(--t) + 3dvh) calc(var(--right) + 2vw) calc(var(--b) + 3dvh) 2vw;gap:2dvh 1.3vw}
+  html.viewport-layout .brand, html.viewport-layout .solar, html.viewport-layout .power {left:calc(var(--left) - var(--split) + 3vw);right:auto}
+  html.viewport-layout .brand {top:48%;font-size:min(3vw,6dvh)}
+  html.viewport-layout .solar {top:59%;width:16vw;height:8dvh}
+  html.viewport-layout .power {top:71%;font-size:min(2vw,3.4dvh);padding:.5dvh 1vw}
+  html.viewport-layout .power span {font-size:inherit}
+  html.viewport-layout .clear::after {bottom:calc(100% + 1dvh)}
+  html.viewport-layout .clear .cap {font-size:3.6dvh}
 }
 /* Keep the two halves balanced on landscape tablets. */
-@media (orientation:landscape) and (pointer:coarse) and (min-height:551px) {
-  .device {--pad:55vw}
-  .bezel {height:18vw;max-height:32%;padding:1.55vw;top:calc(var(--t) + 10dvh)}
-  .brand {top:48%;font-size:4.3vw}
-  .solar {top:62%;width:23vw;height:6.5vw}
-  .power {top:79%;font-size:1.85vw;padding:.5vw 1vw}
-  .clear .cap {font-size:min(3.6dvh,2.35vw)}
+@media (orientation:landscape) and (min-height:551px) and (max-aspect-ratio:2/1) {
+  html.viewport-layout .device {--pad:55vw}
+  html.viewport-layout .bezel {height:18vw;max-height:32%;padding:1.55vw;top:calc(var(--t) + 10dvh)}
+  html.viewport-layout .brand {top:48%;font-size:4.3vw}
+  html.viewport-layout .solar {top:62%;width:23vw;height:6.5vw}
+  html.viewport-layout .power {top:79%;font-size:1.85vw;padding:.5vw 1vw}
+  html.viewport-layout .clear .cap {font-size:min(3.6dvh,2.35vw)}
 }
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
