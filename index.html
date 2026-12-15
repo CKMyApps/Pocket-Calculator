@@ -321,9 +321,8 @@ details[open] summary::after {content:"−"}
   .language {gap:6px}
   .language button {padding:0 9px}
 }
-/* Fit the case to the phone, keeping controls inside the safe area. */
-@media (orientation:portrait) and (max-width:600px) and (pointer:coarse),
-       (orientation:landscape) and (max-height:550px) and (pointer:coarse) {
+/* Phones and tablets fill the current viewport, including after Safari resizes. */
+@media (pointer:coarse) {
   body {padding:0;min-height:0;background:#d6d4cd}
   main {width:100%;height:100vh;height:100dvh;margin:0;overflow:hidden}
   .device {
@@ -337,7 +336,7 @@ details[open] summary::after {content:"−"}
   .lcd canvas {position:absolute;inset:0;margin:auto;object-fit:contain}
   dialog {max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 }
-@media (orientation:portrait) and (max-width:600px) and (pointer:coarse) {
+@media (orientation:portrait) and (pointer:coarse) {
   .device {
     --lid:calc(var(--t) + min(26% , 46cqw, var(--room) * .27));
     --joint:min(11.5cqw, calc(var(--room) * .071));
@@ -354,15 +353,33 @@ details[open] summary::after {content:"−"}
   .power {right:7cqw}
   .clear .cap::after {max-height:12cqw}
 }
-@media (orientation:portrait) and (max-width:600px) and (pointer:coarse) and (min-aspect-ratio:2/3) {
+@media (orientation:portrait) and (pointer:coarse) and (min-aspect-ratio:2/3) {
   .solar,.power {top:1.7cqw}
   .keys {top:13.6cqw;bottom:calc(var(--b) + 3cqw);row-gap:1.9cqw}
   .brand {top:13.6cqw}
   .clear::after {bottom:calc(100% + .7cqw)}
   .clear .cap {font-size:3.1cqw}
 }
+/* Give the LCD and short key rows room on a wider portrait tablet. */
+@media (orientation:portrait) and (pointer:coarse) and (min-width:601px) and (min-aspect-ratio:2/3) {
+  .device {
+    --lid:calc(var(--t) + var(--room) * .28);
+    --joint:calc(var(--room) * .058);
+  }
+  .head::after {inset:calc(var(--t) + 1.1cqw) 1.6cqw 1.1cqw}
+  .bezel {inset:calc(var(--t) + 2.7cqw) 5.6cqw 2.7cqw;padding:1.85cqw 2.8cqw}
+  .keys {inset:14cqw 4.8cqw calc(var(--b) + 2.7cqw);gap:1.45dvh 2.2cqw}
+  .brand {top:14cqw;font-size:min(4.9cqw,3.65dvh)}
+  .clear::after {font-size:1.95dvh;bottom:calc(100% + 1.22dvh)}
+  .clear .cap {font-size:2.48dvh}
+  .keys button {font-size:min(5cqw,3.8dvh)}
+  .keys .number {font-size:min(6cqw,4.7dvh)}
+  .keys .math {font-size:min(6.6cqw,5dvh)}
+  .keys .small {font-size:min(4.6cqw,3.4dvh)}
+  .gear {height:3.9dvh;width:3.9dvh}
+}
 /* In landscape the display sits beside the keypad. */
-@media (orientation:landscape) and (max-height:550px) and (pointer:coarse) {
+@media (orientation:landscape) and (pointer:coarse) {
   .device {
     --right:env(safe-area-inset-right,0px);
     --left:env(safe-area-inset-left,0px);
@@ -382,6 +399,15 @@ details[open] summary::after {content:"−"}
   .power span {font-size:inherit}
   .clear::after {bottom:calc(100% + 1dvh)}
   .clear .cap {font-size:3.6dvh}
+}
+/* Keep the two halves balanced on landscape tablets. */
+@media (orientation:landscape) and (pointer:coarse) and (min-height:551px) {
+  .device {--pad:55vw}
+  .bezel {height:18vw;max-height:32%;padding:1.55vw;top:calc(var(--t) + 10dvh)}
+  .brand {top:48%;font-size:4.3vw}
+  .solar {top:62%;width:23vw;height:6.5vw}
+  .power {top:79%;font-size:1.85vw;padding:.5vw 1vw}
+  .clear .cap {font-size:min(3.6dvh,2.35vw)}
 }
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
